@@ -22,6 +22,11 @@ configuration:
     description: >-
       The private key file to use for SSL. The file must be stored in the
       `/ssl/` directory.
+  localdisks:
+    name: Local disks
+    description: >-
+      Partitions to mount on `/mnt`, named after the last part of their
+      path. For example, `/dev/disk/by-label/DATA` is mounted on `/mnt/DATA`.
 network:
   8384/tcp: >-
     Web interface. Not required for Ingress. Only expose this port when you

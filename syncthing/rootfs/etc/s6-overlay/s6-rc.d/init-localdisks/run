@@ -1,0 +1,22 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant Community App: Syncthing
+# Mounts the local disks selected with the localdisks option
+#
+# Based on the localdisks feature of alexbelgium/hassio-addons (MIT).
+# ==============================================================================
+declare device
+declare target
+
+for device in $(bashio::config 'localdisks'); do
+    target="/mnt/$(basename "${device}")"
+    bashio::log.info "Mounting ${device} on ${target}..."
+
+    # Syncthing only needs to read and write files here, so nothing on the
+    # disk gets to act as a device, setuid binary or executable.
+    mkdir -p "${target}"
+    if ! mount -o nosuid,nodev,noexec "${device}" "${target}"; then
+        bashio::log.error "Could not mount ${device}, folders on it will not sync"
+    fi
+done

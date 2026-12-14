@@ -42,6 +42,7 @@ own "Add Folder" dialog.
 | `/media`         | The Home Assistant `media` directory           |
 | `/backup`        | Your Home Assistant backups                    |
 | `/ssl`           | Your certificates, read only                   |
+| `/mnt`           | The disks set with the `localdisks` option     |
 
 `/ssl` is mounted read only, so your certificates can be sent to other
 devices but never overwritten by them. Everything else is read-write.
@@ -90,6 +91,8 @@ log_level: info
 ssl: true
 certfile: fullchain.pem
 keyfile: privkey.pem
+localdisks:
+  - /dev/disk/by-label/DATA
 ```
 
 **Note**: _This is just an example, don't copy and paste it! Create your own!_
@@ -136,6 +139,26 @@ The certificate file to use for SSL.
 The private key file to use for SSL.
 
 **Note**: _The file MUST be stored in `/ssl/`, which is the default_
+
+### Option: `localdisks`
+
+Partitions of disks attached to your machine, like a USB disk, to mount
+directly into the app. Unlike a network storage share, this keeps the file
+permissions that Syncthing synchronizes.
+
+Each partition is mounted on `/mnt`, named after the last part of its path:
+`/dev/disk/by-label/DATA` is mounted on `/mnt/DATA`, `/dev/sda1` on
+`/mnt/sda1`. Pick the partitions from the list, or edit the configuration in
+YAML to refer to a partition by its label or UUID, which, unlike `/dev/sda1`,
+do not change when you plug in another disk. The disk that Home Assistant
+itself runs from cannot be mounted.
+
+The app does not start when a partition in this list is not attached. If a
+partition cannot be mounted, the app logs an error and starts anyway; Syncthing
+then reports the folders on it as missing, rather than synchronizing them.
+
+**Note**: _Mounting a disk requires the `SYS_ADMIN` capability, which is why
+the security rating of this app is lower than you might expect._
 
 ## Direct access to the web interface
 
